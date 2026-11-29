@@ -345,7 +345,7 @@ def build_html() -> str:
     </p>
     <div class="grid-4" style="margin-top:6px;">
       <div class="card card-emerald">
-        <div class="kpi-val">40 / 40</div>
+        <div class="kpi-val">43 / 43</div>
         <div class="kpi-label">Foundry unit, fuzz &amp; 8,192-call stateful invariant tests PASS</div>
       </div>
       <div class="card card-cyan">
@@ -574,7 +574,7 @@ def build_html() -> str:
   </div>
   <div class="grid-4" style="margin:12px 0;">
     <div class="card card-emerald">
-      <div class="kpi-val">40 / 40</div>
+      <div class="kpi-val">43 / 43</div>
       <div class="kpi-label">Foundry <code>forge test -vv</code> PASS (32 unit/red-team + 7 fuzz + 8 invariants)</div>
     </div>
     <div class="card card-cyan">
