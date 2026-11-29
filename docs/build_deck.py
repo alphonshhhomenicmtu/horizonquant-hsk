@@ -345,20 +345,20 @@ def build_html() -> str:
     </p>
     <div class="grid-4" style="margin-top:6px;">
       <div class="card card-emerald">
-        <div class="kpi-val">28 / 28</div>
-        <div class="kpi-label">Foundry unit, fuzz &amp; 4,096-call stateful invariant tests PASS</div>
+        <div class="kpi-val">40 / 40</div>
+        <div class="kpi-label">Foundry unit, fuzz &amp; 8,192-call stateful invariant tests PASS</div>
       </div>
       <div class="card card-cyan">
-        <div class="kpi-val cyan">19 / 19</div>
-        <div class="kpi-label">TypeScript agent &amp; risk-engine Vitest suite PASS</div>
+        <div class="kpi-val cyan">44 / 44</div>
+        <div class="kpi-label">TypeScript agent &amp; risk-engine Vitest suite PASS (8 files)</div>
       </div>
       <div class="card">
         <div class="kpi-val amber">0 H / 0 M</div>
         <div class="kpi-label">Exploitable High/Medium findings in Aderyn &amp; Slither</div>
       </div>
       <div class="card">
-        <div class="kpi-val">2.75 HSK</div>
-        <div class="kpi-label">Verified mainnet deploy gas budget (20,139 B runtime)</div>
+        <div class="kpi-val">2.94 HSK</div>
+        <div class="kpi-label">Fork dry-run gas budget (20,454 B runtime · Q18 testnet-first)</div>
       </div>
     </div>
     <div class="card" style="padding:12px 16px; display:grid; grid-template-columns: 1fr 1fr 1fr; gap:14px;">
@@ -558,7 +558,7 @@ def build_html() -> str:
   </div>
   <div class="footer">
     <span>Interactive Adversarial Breaker Lab lets judges test all 5 exploit vectors via ABI calldata &amp; eth_call</span>
-    <span>Solidity 0.8.29 · 20,139 B Runtime</span>
+    <span>Solidity 0.8.29 · 20,454 B Runtime</span>
   </div>
 </section>
 
@@ -574,12 +574,12 @@ def build_html() -> str:
   </div>
   <div class="grid-4" style="margin:12px 0;">
     <div class="card card-emerald">
-      <div class="kpi-val">28 / 28</div>
-      <div class="kpi-label">Foundry <code>forge test -vv</code> PASS (22 unit/red-team + 5 fuzz + 5 invariants)</div>
+      <div class="kpi-val">40 / 40</div>
+      <div class="kpi-label">Foundry <code>forge test -vv</code> PASS (32 unit/red-team + 7 fuzz + 8 invariants)</div>
     </div>
     <div class="card card-cyan">
-      <div class="kpi-val cyan">4,096</div>
-      <div class="kpi-label">Stateful invariant calls (128 runs &times; 32 depth), <strong>0</strong> violations</div>
+      <div class="kpi-val cyan">8,192</div>
+      <div class="kpi-label">Stateful invariant calls (256 runs &times; 32 depth), <strong>0</strong> reverts / violations</div>
     </div>
     <div class="card">
       <div class="kpi-val">0 H / 0 M</div>
@@ -587,7 +587,7 @@ def build_html() -> str:
     </div>
     <div class="card">
       <div class="kpi-val amber">0 Secrets</div>
-      <div class="kpi-label">Gitleaks v8.30.1 across full git history + 20,139 B EIP-170 headroom</div>
+      <div class="kpi-label">Gitleaks v8.30.1 across full git history + 20,454 B EIP-170 headroom</div>
     </div>
   </div>
   <div class="card" style="padding:10px 14px; flex:1;">
@@ -603,33 +603,33 @@ def build_html() -> str:
       <tbody>
         <tr>
           <td><strong>Foundry Unit &amp; Red-Team</strong></td>
-          <td>22 tests in <code>contracts/test/</code></td>
-          <td><span class="pill pill-pass">22 / 22 PASS</span></td>
-          <td>Covers 1-wei slippage, stale oracle, fake pool keeper, +25% spot spike, replay nonce, owner!=agent.</td>
+          <td>32 tests in <code>contracts/test/</code></td>
+          <td><span class="pill pill-pass">32 / 32 PASS</span></td>
+          <td>Covers 1-wei slippage, stale oracle, fake pool keeper, +25% spot spike, read-only reentrancy, replay nonce, owner!=agent.</td>
         </tr>
         <tr>
           <td><strong>Foundry Stateless Fuzz</strong></td>
-          <td>5 fuzz tests (1,280 runs)</td>
-          <td><span class="pill pill-pass">5 / 5 PASS</span></td>
-          <td>Verifies pro-rata NAV scaling, oracle floor math, and bounded fee/slippage calculations.</td>
+          <td>7 fuzz tests (1,792 runs)</td>
+          <td><span class="pill pill-pass">7 / 7 PASS</span></td>
+          <td>Verifies 512-bit <code>_mulDiv</code> parity, pro-rata NAV scaling, oracle floor math, and bounded fee/slippage caps.</td>
         </tr>
         <tr>
           <td><strong>Foundry Stateful Invariants</strong></td>
-          <td>5 invariants (128 runs &times; 32 depth)</td>
-          <td><span class="pill pill-pass">4,096 calls / 0 reverts</span></td>
-          <td>Multi-actor deposits, withdrawals, oracle syncs, swaps, and drawdown trips preserve solvency.</td>
+          <td>8 invariants (256 runs &times; 32 depth)</td>
+          <td><span class="pill pill-pass">8,192 calls / 0 reverts</span></td>
+          <td>Multi-actor deposits, withdrawals, oracle syncs, swaps, role-escalation probes, and drawdown trips preserve solvency.</td>
         </tr>
         <tr>
           <td><strong>Aderyn v0.6.8 &amp; Slither v0.11.6</strong></td>
           <td>Full Solidity AST &amp; CFG scan</td>
           <td><span class="pill pill-pass">0 Real High/Med</span></td>
-          <td>Remaining flags triaged as <code>nonReentrant</code> balance-delta reads &amp; Remco Bloemen <code>FullMath</code>.</td>
+          <td>Zero High/Medium on <code>HorizonGuardVault.sol</code>; read-only reentrancy guards &amp; canonical FullMath/TickMath verified.</td>
         </tr>
         <tr>
           <td><strong>Gitleaks v8.30.1</strong></td>
           <td>Full repository &amp; git log</td>
           <td><span class="pill pill-pass">0 Leaks</span></td>
-          <td>Zero private keys or credentials committed; runtime bytecode <code>20,139 B</code> (4,437 B under EIP-170).</td>
+          <td>Zero private keys or credentials committed; runtime bytecode <code>20,454 B</code> (4,122 B under EIP-170).</td>
         </tr>
       </tbody>
     </table>
@@ -647,8 +647,8 @@ def build_html() -> str:
     <span class="slide-num">06 / 08</span>
   </div>
   <div>
-    <h2>Live HashKey Chain Terminal &amp; Exact 2.75 HSK Deploy Dry-Run Proof</h2>
-    <p class="subtitle">Deployed live on GitHub Pages with direct browser RPC polling to <code>https://mainnet.hsk.xyz</code> and turnkey 1-command vault deployment.</p>
+    <h2>Live HashKey Chain Terminal &amp; Fork Dry-Run Proof (Testnet-First per Q18)</h2>
+    <p class="subtitle">Deployed live on GitHub Pages with direct browser RPC polling to <code>https://mainnet.hsk.xyz</code>, <code>PAPER FILL</code> dry-run labeling, and 1-command vault deployment.</p>
   </div>
   <div class="grid-2" style="margin-top:10px;">
     <div class="shot-wrap">
@@ -667,17 +667,17 @@ def build_html() -> str:
         <div class="mono" style="margin-top:3px;">0x57A46E4E5F538452E4D672EF9D48e3e90E10A81C</div>
       </div>
       <div>
-        <div style="font-size:10.5px; color:#94a3b8; text-transform:uppercase; font-weight:700;">Live RPC Gas Dry-Run (2026-11-27)</div>
-        <div style="font-size:12px; color:#e2e8f0; margin-top:3px;"><code>500.001 gwei</code> &times; <code>5.5M</code> gas = <strong class="accent-emerald">2.7500055 HSK</strong></div>
+        <div style="font-size:10.5px; color:#94a3b8; text-transform:uppercase; font-weight:700;">Chain 177 Fork Dry-Run (12 Tx)</div>
+        <div style="font-size:12px; color:#e2e8f0; margin-top:3px;"><code>5,876,290</code> gas @ <code>500.001 gwei</code> = <strong class="accent-emerald">~2.94 HSK</strong></div>
       </div>
       <div>
         <div style="font-size:10.5px; color:#94a3b8; text-transform:uppercase; font-weight:700;">Artifact Bytecode Sizes</div>
-        <div style="font-size:12px; color:#e2e8f0; margin-top:3px;">Init: <code>21,368 B</code> · Runtime: <code>20,139 B</code></div>
+        <div style="font-size:12px; color:#e2e8f0; margin-top:3px;">Init: <code>21,717 B</code> · Runtime: <code>20,454 B</code></div>
       </div>
     </div>
   </div>
   <div class="footer">
-    <span>Attach any deployed vault via ?vault=0x... for live policy(), session(), and ExecutionRecord[] inspection</span>
+    <span>Pre-deploy web actions labeled PAPER FILL (HorizonGuardPaper 0x...7171); attach ?vault=0x... once broadcast</span>
     <span>0 Console Errors on GitHub Pages</span>
   </div>
 </section>
@@ -699,10 +699,10 @@ def build_html() -> str:
     </div>
     <div style="display:flex; flex-direction:column; gap:12px;">
       <div class="card card-emerald">
-        <div class="card-title accent-emerald">19 / 19 TypeScript Agent Vitest PASS</div>
+        <div class="card-title accent-emerald">44 / 44 TypeScript Agent Vitest PASS (8 Files)</div>
         <ul class="clean">
-          <li>Deterministic policy compiler maps plain-English risk rules to exact ABI parameters.</li>
-          <li>EIP-712 typed-data builder &amp; signer verified against Solidity <code>DOMAIN_SEPARATOR</code> and <code>TradeIntent</code> struct hash.</li>
+          <li>Deterministic policy compiler maps plain-English risk rules (position size, cooldown, drawdown cap, target assets) to exact ABI parameters.</li>
+          <li>Includes 21 adversarial risk-engine tests and <code>HorizonGuardPaper</code> (<code>0x...7171</code>) EIP-712 dry-run domain isolation.</li>
           <li>Zero console errors in live production Vite bundle on GitHub Pages.</li>
         </ul>
       </div>
@@ -723,7 +723,7 @@ def build_html() -> str:
     </div>
   </div>
   <div class="footer">
-    <span>Verified via: npm test (19/19 PASS) &amp;&amp; npm run typecheck &amp;&amp; npm run build</span>
+    <span>Verified via: npm test (44/44 PASS across 8 files) &amp;&amp; npm run typecheck &amp;&amp; npm run build</span>
     <span>Transparent Quant Telemetry</span>
   </div>
 </section>
@@ -736,14 +736,14 @@ def build_html() -> str:
   </div>
   <div>
     <h2>Turnkey Mainnet Launch &amp; HashKey Chain Ecosystem Roadmap</h2>
-    <p class="subtitle">Open-source MIT codebase ready for immediate 1-command HashKey Chain Mainnet (`177`) broadcast and institutional multi-pool expansion.</p>
+    <p class="subtitle">Open-source MIT codebase aligned with Q18 (testnet-first before Dec 3; 1-command HashKey Chain Mainnet <code>177</code> migration upon selection).</p>
   </div>
   <div class="grid-3" style="margin-top:12px;">
     <div class="card card-emerald">
-      <div class="card-title accent-emerald">Phase 1 · Mainnet Launch (Immediate)</div>
+      <div class="card-title accent-emerald">Phase 1 · Mainnet Launch (Post-Selection)</div>
       <ul class="clean">
-        <li>Fund deployer EOA with <code>3&ndash;5 HSK</code> (2.75 HSK gas budget verified).</li>
-        <li>Run <code>npm run deploy:mainnet</code> to deploy vault, expand TWAP cardinality, pin 0.05% oracle, authorize keeper &amp; session key.</li>
+        <li>Fund deployer EOA with <code>3&ndash;5 HSK</code> (~2.94 HSK 12-tx fork budget verified).</li>
+        <li>Run <code>npm run deploy:mainnet</code> to deploy vault, expand TWAP cardinality, pin 0.05% oracle, authorize keeper &amp; distinct session key.</li>
         <li>Verify on <code>https://hsk.blockscout.com</code> &amp; attach <code>?vault=0x...</code>.</li>
       </ul>
     </div>

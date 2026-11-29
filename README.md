@@ -8,6 +8,8 @@ Built for **DoraHacks HSK Chain Horizon Hackathon · Seoul — Track 1: AI Agent
 
 **Architecture & Security Audit Deck (PDF)**: [https://alphonshhhomenicmtu.github.io/horizonquant-hsk/horizonquant-deck.pdf](https://alphonshhhomenicmtu.github.io/horizonquant-hsk/horizonquant-deck.pdf) ([`docs/horizonquant-deck.pdf`](docs/horizonquant-deck.pdf))
 
+**Demo Video (YouTube, 1080p)**: [https://www.youtube.com/watch?v=LRU8ifuRyeM](https://www.youtube.com/watch?v=LRU8ifuRyeM)
+
 HorizonQuant splits off-chain market monitoring and deterministic policy compilation from hard EVM risk enforcement inside `HorizonGuardVault.sol`. The owner keeps full cold custody of vault funds; the trading agent holds only a scoped EIP-712 session key that can never equal the owner, withdraw capital, bypass the on-chain TWAP slippage floor, or push past daily loss limits.
 
 ---
@@ -74,6 +76,8 @@ Every contract address and pool was probed live against `https://mainnet.hsk.xyz
 - **Public Agent Decision Ledger (Act vs Hold)**: Every RPC poll from `https://mainnet.hsk.xyz` appends a timestamped decision record showing live `0.05%` vs `0.30%` pool prices, 5-minute TWAP divergence, gross spread vs `35 bps` fee hurdle, 2% active liquidity depth, and exact numeric rationale for acting or holding.
 - **Interactive Adversarial Breaker Lab**: One-click exploit buttons (`1-Wei Slippage`, `Stale Oracle`, `Unauthorized Keeper / Fake Pool`, `+25% Spot Flash Spike`, `Oversized Position`) that display exact malicious ABI calldata, the 4-byte Solidity custom error selector, and run live `eth_call` verification when attached to a deployed vault.
 - **Real Wallet Execution + Live Vault Inspector**: Connect MetaMask / Rabby on `chainId 177` and attach any deployed vault (`?vault=0x...`) to read real balances, `policy()`, `session()`, and `ExecutionRecord[]`, sign real EIP-712 `TradeIntent` payloads, and broadcast transactions directly to HashKey Chain Mainnet. Pre-deploy local actions are explicitly marked `PAPER FILL`.
+- **Conversational Risk & Strategy Compiler (Track 1 Controls)**: Deterministic natural-language parser (zero LLM in the signing path) converts plain-English directives into exact ABI parameters covering **position size**, **trade frequency / cooldown**, **risk appetite / daily drawdown stop-loss**, **slippage ceiling**, and **target assets**.
+- **Testnet-First & Paper Dry-Run Transparency**: Per Hackathon Q18, mainnet deployment (`chainId 177`) is required only upon demo selection or prize claim (`HASHKEY_MAINNET.deployedVaultAddress` is currently `null`). Pre-deploy web fills are explicitly labeled `PAPER FILL` and isolate EIP-712 dry-run digests under `HorizonGuardPaper` (`verifyingContract = 0x0000000000000000000000000000000000007171`). HashKey Testnet (`chainId 133`, `https://testnet.hsk.xyz`) dry-run & sandbox deployment is wired via `npm run deploy:testnet`.
 - **Illustrative Stress Scenario Model**: Clearly labeled 30-day synthetic stress scenario comparing tail-risk drawdown and adverse slippage protection with vs without `HorizonGuardVault` (no synthetic historical Sharpe claims). Demo subtitles in `demo-video/horizonquant-demo.srt` match the suite above: **40/40 Foundry** and **44/44 Vitest** across `8` files, with no NAV or Sharpe track record.
 
 ---
