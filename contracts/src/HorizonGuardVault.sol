@@ -16,6 +16,8 @@ import {IERC20Minimal, ISwapRouter, IUniswapV3PoolMinimal} from "./interfaces/IS
 ///      5. Pro-rata high-water NAV scaling on deposits and withdrawals so owner flows preserve drawdown percentage exactly.
 ///      6. Rolling UTC 24h daily drawdown circuit breaker: pre-trade breaches revert before spending capital; post-trade
 ///         breaches and `checkAndTripCircuitBreaker()` persistently latch `circuitBreakerTripped` until owner resets.
+///         The trade path marks held assets down to their live validated TWAP first (lower-of-mark), so the breaker
+///         never evaluates an un-synced stale mark.
 ///      7. Exact-amount router approvals reset to zero immediately after `exactInputSingle`, full `nonReentrant` coverage,
 ///         and an immutable on-chain `ExecutionRecord[]` audit log.
 contract HorizonGuardVault {
@@ -585,6 +587,9 @@ contract HorizonGuardVault {
         if (paused) revert VaultIsPaused();
         if (circuitBreakerTripped) revert CircuitBreakerActive();
 
+        // 0. Mark every held tracked asset down to its live validated TWAP (lower-of-mark) BEFORE any NAV read,
+        //    so the drawdown breaker never evaluates an un-synced stale mark that hides an intraday loss.
+        _markHoldingsConservatively(intent.tokenIn, intent.tokenOut);
         _rollDayIfNeeded();
 
         // 1. Validate session key, EIP-712 signature, replay nonce, and bounded deadline window
@@ -886,6 +891,27 @@ contract HorizonGuardVault {
                 revert OracleDeviationExceeded(token, devBps, cfg.maxDeviationBps);
             }
             return liveTwapE18;
+        }
+    }
+
+    /// @dev Lower-of-mark valuation for the trade path. For every tracked non-quote token that the vault holds
+    ///      (or that this trade touches), require a fresh mark and, when a pool is pinned, a healthy live TWAP
+    ///      within `maxDeviationBps` of the stored mark (via `_getFreshPriceE18`). If the live TWAP is BELOW the
+    ///      stored mark, ratchet the stored mark down to it. Marks are never raised here (gains are only recognized
+    ///      through owner / keeper `syncPriceFromV3Pool`), and `lastPriceUpdatedAt` is not refreshed, so keeper
+    ///      liveness is still enforced by the staleness TTL.
+    function _markHoldingsConservatively(address tokenIn, address tokenOut) internal {
+        uint256 len = trackedTokens.length;
+        for (uint256 i = 0; i < len; ++i) {
+            address tok = trackedTokens[i];
+            if (tok == quoteToken) continue;
+            if (tok != tokenIn && tok != tokenOut && IERC20Minimal(tok).balanceOf(address(this)) < 1) continue;
+
+            uint256 livePriceE18 = _getFreshPriceE18(tok);
+            if (livePriceE18 < referencePriceE18[tok]) {
+                referencePriceE18[tok] = livePriceE18;
+                emit ReferencePriceUpdated(tok, livePriceE18, oracleConfigs[tok].pool);
+            }
         }
     }
 

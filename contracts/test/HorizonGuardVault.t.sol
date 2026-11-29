@@ -1061,6 +1061,76 @@ contract HorizonGuardVaultTest is TestBase {
         assertGe(ddAfter, ddBefore, "pro-rata flow must never dilute existing drawdown");
         assertLe(ddAfter, ddBefore + 1, "pro-rata flow must not distort drawdown by more than 1 bps rounding");
     }
+
+    // =========================================================================
+    // Opus Red-Team 2026-11-29: Stale-Mark Drawdown Fail-Open (P1)
+    // =========================================================================
+
+    function _tightenDrawdownCap(uint16 capBps) internal {
+        vm.prank(owner);
+        vault.updateRiskPolicy(
+            HorizonGuardVault.RiskPolicy({
+                maxSlippageBps: 50,
+                maxPositionBps: 2_500,
+                dailyDrawdownCapBps: capBps,
+                minTradeIntervalSec: 60,
+                maxDailyTrades: 24
+            })
+        );
+    }
+
+    function test_P1_UnsyncedTwapCrashCannotHideDrawdownFromBreaker() public {
+        // 2% daily stop-loss. WHSK is $20k of the $70k NAV.
+        _tightenDrawdownCap(200);
+
+        // WHSK TWAP and spot fall ~9% to $0.0910 (inside the 10% oracle deviation band), but no keeper syncs.
+        // Stored mark is still $0.10, so the stored-mark NAV shows 0 bps drawdown.
+        whskUsdtPool.setSqrtPriceX96(23900349107429382815744, -300_294);
+        whskUsdtPool.setTwapTick(-300_294);
+        assertEq(vault.currentDailyDrawdownBps(), 0, "stored-mark view is blind to the unsynced crash");
+
+        // Real drawdown at the live TWAP: 200k * (0.10 - 0.0910) / 70k ~= 257 bps > 200 bps cap.
+        // The trade path must mark WHSK down to the live TWAP and refuse to trade before spending funds.
+        router.setRate(address(usdt), address(whsk), 10_989_010_989_010_989_010_989_010_989_011);
+        HorizonGuardVault.TradeIntent memory intent = _buildDefaultUsdtToWhskIntent(1_000e6);
+        bytes memory sig = _signIntent(AGENT_PK, intent);
+
+        uint256 usdtBefore = usdt.balanceOf(address(vault));
+        bytes4 reason;
+        try vault.executeGuardedSwap(intent, sig) {
+            reason = bytes4(0);
+        } catch (bytes memory err) {
+            reason = bytes4(err);
+        }
+        assertTrue(reason == HorizonGuardVault.DailyDrawdownExceeded.selector, "must revert DailyDrawdownExceeded");
+        assertEq(usdt.balanceOf(address(vault)), usdtBefore, "no funds spent while the real drawdown exceeds the cap");
+        assertEq(vault.nonces(agent), 0, "nonce untouched");
+        assertEq(vault.referencePriceE18(address(whsk)), 0.10e18, "reverted trade leaves no mark side effects");
+    }
+
+    function test_P1_LowerOfMarkRatchetsDownWhenTradeIsWithinCap() public {
+        whskUsdtPool.setSqrtPriceX96(23900349107429382815744, -300_294);
+        whskUsdtPool.setTwapTick(-300_294);
+
+        // Same scenario with a 3% cap (real drawdown ~257 bps < 300) must still trade, and the mark ratchets down.
+        _tightenDrawdownCap(300);
+        router.setRate(address(usdt), address(whsk), 10_989_010_989_010_989_010_989_010_989_011);
+        HorizonGuardVault.TradeIntent memory intent = _buildDefaultUsdtToWhskIntent(1_000e6);
+        vault.executeGuardedSwap(intent, _signIntent(AGENT_PK, intent));
+        assertApproxEqRel(vault.referencePriceE18(address(whsk)), 0.0910e18, 0.001e18, "mark ratcheted to live TWAP");
+        assertGt(vault.currentDailyDrawdownBps(), 200, "breaker now sees the real ~257 bps loss");
+    }
+
+    function test_P1_LowerOfMarkNeverRaisesStoredPrice() public {
+        // TWAP and spot rise ~5% to $0.105 without a keeper sync. The trade path must NOT book the unrealized gain.
+        whskUsdtPool.setSqrtPriceX96(25672990567251673350144, -298_863);
+        whskUsdtPool.setTwapTick(-298_863);
+        router.setRate(address(usdt), address(whsk), 9_523_809_523_809_523_809_523_809_523_810);
+
+        HorizonGuardVault.TradeIntent memory intent = _buildDefaultUsdtToWhskIntent(1_000e6);
+        vault.executeGuardedSwap(intent, _signIntent(AGENT_PK, intent));
+        assertEq(vault.referencePriceE18(address(whsk)), 0.10e18, "gains are only booked via keeper sync");
+    }
 }
 
 contract MockUninitializedV3Pool {

@@ -231,7 +231,7 @@ export function VaultSecurityView({
                 Solidity 0.8.29 (Cancun, via_ir, 20.5 KB runtime) · Foundry Unit + Fuzz + Stateful Invariant + Aderyn + Slither + Gitleaks
               </div>
             </div>
-            <span className="badge badge-emerald">40/40 Forge · 8 Invariants · 0 H/M Slither</span>
+            <span className="badge badge-emerald">43/43 Forge · 8 Invariants · 0 H/M Slither</span>
           </div>
 
           <div className="guard-list">
