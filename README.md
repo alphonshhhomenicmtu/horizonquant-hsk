@@ -10,6 +10,8 @@ Built for **DoraHacks HSK Chain Horizon Hackathon · Seoul — Track 1: AI Agent
 
 **Demo Video (YouTube, 1080p)**: [https://www.youtube.com/watch?v=LRU8ifuRyeM](https://www.youtube.com/watch?v=LRU8ifuRyeM)
 
+> **Deployment Status**: The web terminal reads live HashKey Chain Mainnet (`177`) HSKSwap V3 pool data today. `HorizonGuardVault.sol` is **not yet broadcast on any chain** — not on Testnet `133` and not on Mainnet `177` (`deployedVaultAddress = null`). It is verified by local Foundry suites, a Chain `177` fork dry-run (`5,876,290` gas), and a Testnet `133` dry-run via `npm run deploy:testnet`. Until a deployed vault is attached via `?vault=0x...`, every browser fill is labeled `PAPER FILL`.
+
 HorizonQuant splits off-chain market monitoring and deterministic policy compilation from hard EVM risk enforcement inside `HorizonGuardVault.sol`. The owner keeps full cold custody of vault funds; the trading agent holds only a scoped EIP-712 session key that can never equal the owner, withdraw capital, bypass the on-chain TWAP slippage floor, or push past daily loss limits.
 
 ---
@@ -61,7 +63,7 @@ Every contract address and pool was probed live against `https://mainnet.hsk.xyz
 3. **Pro-Rata High-Water NAV Scaling**: `deposit()` and `withdraw()` scale `dayStartNavE18` and `dayHighWaterNavE18` pro-rata (`baseline * navAfter / navBefore`, rounded up for safety) so inflows never dilute trading losses and withdrawals never falsely trip the drawdown circuit breaker. Pre-trade drawdown breaches revert immediately (`DailyDrawdownExceeded`); post-trade breaches and `checkAndTripCircuitBreaker()` persistently latch `circuitBreakerTripped` until owner reset. Before any NAV read, `executeGuardedSwap` marks every held asset down to its live validated TWAP (lower-of-mark, never up), so an un-synced intraday crash cannot hide from the breaker.
 4. **Cold-Owner / Hot-Session Separation, Read-Only Reentrancy Guard & Hard Policy Floors**: Enforces `agent != owner` (`AgentCannotBeOwner`), `minTradeIntervalSec >= 10` seconds (`MIN_TRADE_INTERVAL_SEC`), signed `intent.deadline <= block.timestamp + 15 minutes` (`IntentDeadlineTooFar`), low-`s` EIP-712 recovery, monotonic nonces, zero-residual router allowances, full `nonReentrant` plus read-only reentrancy guards on `computeTotalNavE18()` / `currentDailyDrawdownBps()`, permanent quote-token valuation pinning (`registerToken` cannot override `quoteToken`), `slot0()` pool initialization / tick-bound checks, and `rescueNative()` for forced native HSK recovery.
 5. **Static Analysis, Invariant & Quant Risk-Engine Verification**:
-   - **Foundry (`forge test -vv`)**: `43/43` tests passing (upgraded from `28/28`) — `35` unit & adversarial red-team regression tests (including 3 lower-of-mark stale-oracle drawdown regressions), `7` stateless fuzz tests (`1,792` runs, including 512-bit `_mulDiv` Newton-Raphson parity and pro-rata drawdown scaling), and `8` **stateful invariants** across `256` runs × `32` depth (`8,192` multi-actor calls with `0` reverts and `0` violations).
+   - **Foundry (`forge test -vv`)**: `43/43` tests passing (`35 + 7 + 1 = 43`, as counted by `forge test --summary`): `35` unit & adversarial red-team regression tests (including 3 lower-of-mark stale-oracle drawdown regressions), `7` stateless fuzz tests (`1,792` runs, including 512-bit `_mulDiv` Newton-Raphson parity and pro-rata drawdown scaling), and `1` stateful invariant suite that checks `8` invariants across `256` runs × `32` depth (`8,192` multi-actor calls with `0` reverts and `0` violations). The demo video was recorded before the 3 stale-oracle regressions were added, so it shows `40/40`.
    - **Runtime Bytecode Size**: `20,454` bytes (`4,122` bytes below the `24,576`-byte EIP-170 limit; `21,717` bytes initcode).
    - **Chain 177 Fork Dry-Run (`DeployHorizonGuard.s.sol`)**: Simulated all 12 mainnet deploy + oracle configuration transactions against HashKey Chain Mainnet (`177`) with `5,876,290` gas (`~2.94 HSK` @ `500.001 gwei`, or `~2.73 HSK` once pool cardinality >= 16; `~3–5 HSK` recommended).
    - **Slither v0.11.6**: `0` High / `0` Medium findings (`0` results on `HorizonGuardVault.sol` after replacing bitwise XOR in `_mulDiv`, removing strict zero equalities, validating all `slot0()` returns, adding read-only reentrancy guards on NAV/drawdown views, and documenting canonical FullMath/TickMath/CEI balance-delta annotations).
@@ -77,8 +79,8 @@ Every contract address and pool was probed live against `https://mainnet.hsk.xyz
 - **Interactive Adversarial Breaker Lab**: One-click exploit buttons (`1-Wei Slippage`, `Stale Oracle`, `Unauthorized Keeper / Fake Pool`, `+25% Spot Flash Spike`, `Oversized Position`) that display exact malicious ABI calldata, the 4-byte Solidity custom error selector, and run live `eth_call` verification when attached to a deployed vault.
 - **Real Wallet Execution + Live Vault Inspector**: Connect MetaMask / Rabby on `chainId 177` and attach any deployed vault (`?vault=0x...`) to read real balances, `policy()`, `session()`, and `ExecutionRecord[]`, sign real EIP-712 `TradeIntent` payloads, and broadcast transactions directly to HashKey Chain Mainnet. Pre-deploy local actions are explicitly marked `PAPER FILL`.
 - **Conversational Risk & Strategy Compiler (Track 1 Controls)**: Deterministic natural-language parser (zero LLM in the signing path) converts plain-English directives into exact ABI parameters covering **position size**, **trade frequency / cooldown**, **risk appetite / daily drawdown stop-loss**, **slippage ceiling**, and **target assets**.
-- **Testnet-First & Paper Dry-Run Transparency**: Per Hackathon Q18, mainnet deployment (`chainId 177`) is required only upon demo selection or prize claim (`HASHKEY_MAINNET.deployedVaultAddress` is currently `null`). Pre-deploy web fills are explicitly labeled `PAPER FILL` and isolate EIP-712 dry-run digests under `HorizonGuardPaper` (`verifyingContract = 0x0000000000000000000000000000000000007171`). HashKey Testnet (`chainId 133`, `https://testnet.hsk.xyz`) dry-run & sandbox deployment is wired via `npm run deploy:testnet`.
-- **Illustrative Stress Scenario Model**: Clearly labeled 30-day synthetic stress scenario comparing tail-risk drawdown and adverse slippage protection with vs without `HorizonGuardVault` (no synthetic historical Sharpe claims). Demo subtitles in `demo-video/horizonquant-demo.srt` match the suite above: **43/43 Foundry** (the recorded demo predates the last 3 regressions and shows 40/40) and **44/44 Vitest** across `8` files, with no NAV or Sharpe track record.
+- **Paper Dry-Run Transparency (Hackathon Q18)**: No `HorizonGuardVault` is deployed yet on Testnet `133` or Mainnet `177` (`HASHKEY_MAINNET.deployedVaultAddress` is `null`); per Q18, the mainnet broadcast follows demo selection or a prize claim. Deploy scripts are ready for both networks: `npm run deploy:testnet` (Testnet `133` sandbox; dry-run only unless `DEPLOYER_PRIVATE_KEY` is set) and `npm run deploy:mainnet`. Pre-deploy web fills are labeled `PAPER FILL` and sign EIP-712 digests under the separate `HorizonGuardPaper` domain (`verifyingContract = 0x0000000000000000000000000000000000007171`), which is a constant, not a vault address.
+- **Illustrative Stress Scenario Model**: Clearly labeled 30-day synthetic stress scenario comparing tail-risk drawdown and adverse slippage protection with vs without `HorizonGuardVault` (a stress test only; no live NAV or Sharpe track record is claimed).
 
 ---
 
@@ -111,7 +113,15 @@ npm run dev:web
 npm run dev:api
 ```
 
-### 4. One-Command HashKey Chain Mainnet (`177`) Deployment
+### 4. HashKey Chain Testnet (`133`) Sandbox Dry-Run
+
+```bash
+# Verifies the live Testnet 133 RPC, gas price, and vault/mock bytecode sizes.
+# Without DEPLOYER_PRIVATE_KEY this is a dry-run and broadcasts nothing.
+npm run deploy:testnet
+```
+
+### 5. One-Command HashKey Chain Mainnet (`177`) Deployment
 
 Once `~3-5 HSK` lands on `0x57A46E4E5F538452E4D672EF9D48e3e90E10A81C`:
 

@@ -358,7 +358,7 @@ def build_html() -> str:
       </div>
       <div class="card">
         <div class="kpi-val">2.94 HSK</div>
-        <div class="kpi-label">Fork dry-run gas budget (20,454 B runtime · Q18 testnet-first)</div>
+        <div class="kpi-label">Chain 177 fork dry-run gas budget (20,454 B runtime · not yet broadcast)</div>
       </div>
     </div>
     <div class="card" style="padding:12px 16px; display:grid; grid-template-columns: 1fr 1fr 1fr; gap:14px;">
@@ -575,7 +575,7 @@ def build_html() -> str:
   <div class="grid-4" style="margin:12px 0;">
     <div class="card card-emerald">
       <div class="kpi-val">43 / 43</div>
-      <div class="kpi-label">Foundry <code>forge test -vv</code> PASS (32 unit/red-team + 7 fuzz + 8 invariants)</div>
+      <div class="kpi-label">Foundry <code>forge test -vv</code> PASS (35 unit/red-team + 7 fuzz + 1 invariant suite of 8 invariants)</div>
     </div>
     <div class="card card-cyan">
       <div class="kpi-val cyan">8,192</div>
@@ -603,8 +603,8 @@ def build_html() -> str:
       <tbody>
         <tr>
           <td><strong>Foundry Unit &amp; Red-Team</strong></td>
-          <td>32 tests in <code>contracts/test/</code></td>
-          <td><span class="pill pill-pass">32 / 32 PASS</span></td>
+          <td>35 tests in <code>contracts/test/</code></td>
+          <td><span class="pill pill-pass">35 / 35 PASS</span></td>
           <td>Covers 1-wei slippage, stale oracle, fake pool keeper, +25% spot spike, read-only reentrancy, replay nonce, owner!=agent.</td>
         </tr>
         <tr>
@@ -615,7 +615,7 @@ def build_html() -> str:
         </tr>
         <tr>
           <td><strong>Foundry Stateful Invariants</strong></td>
-          <td>8 invariants (256 runs &times; 32 depth)</td>
+          <td>1 suite · 8 invariants (256 runs &times; 32 depth)</td>
           <td><span class="pill pill-pass">8,192 calls / 0 reverts</span></td>
           <td>Multi-actor deposits, withdrawals, oracle syncs, swaps, role-escalation probes, and drawdown trips preserve solvency.</td>
         </tr>
@@ -647,7 +647,7 @@ def build_html() -> str:
     <span class="slide-num">06 / 08</span>
   </div>
   <div>
-    <h2>Live HashKey Chain Terminal &amp; Fork Dry-Run Proof (Testnet-First per Q18)</h2>
+    <h2>Live HashKey Chain Terminal &amp; Fork Dry-Run Proof (Paper Mode per Q18)</h2>
     <p class="subtitle">Deployed live on GitHub Pages with direct browser RPC polling to <code>https://mainnet.hsk.xyz</code>, <code>PAPER FILL</code> dry-run labeling, and 1-command vault deployment.</p>
   </div>
   <div class="grid-2" style="margin-top:10px;">
@@ -736,7 +736,7 @@ def build_html() -> str:
   </div>
   <div>
     <h2>Turnkey Mainnet Launch &amp; HashKey Chain Ecosystem Roadmap</h2>
-    <p class="subtitle">Open-source MIT codebase aligned with Q18 (testnet-first before Dec 3; 1-command HashKey Chain Mainnet <code>177</code> migration upon selection).</p>
+    <p class="subtitle">Open-source MIT codebase aligned with Q18 (vault not yet broadcast on Testnet 133 or Mainnet 177; dry-runs via <code>npm run deploy:testnet</code> and fork simulation; 1-command HashKey Chain Mainnet <code>177</code> migration upon selection).</p>
   </div>
   <div class="grid-3" style="margin-top:12px;">
     <div class="card card-emerald">
